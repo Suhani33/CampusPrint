@@ -101,6 +101,7 @@ public class AppProperties {
     public static class Mail {
         private boolean enabled = false;
         private String from = "noreply@campusprint.edu";
+        private String brevoApiKey = "";
 
         public boolean isEnabled() {
             return enabled;
@@ -116,6 +117,14 @@ public class AppProperties {
 
         public void setFrom(String from) {
             this.from = from;
+        }
+
+        public String getBrevoApiKey() {
+            return brevoApiKey;
+        }
+
+        public void setBrevoApiKey(String brevoApiKey) {
+            this.brevoApiKey = brevoApiKey;
         }
     }
 

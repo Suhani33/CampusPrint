@@ -31,6 +31,7 @@ campusprint:
   mail:
     enabled: ${CAMPUSPRINT_MAIL_ENABLED:false}
     from: ${CAMPUSPRINT_MAIL_FROM:noreply@campusprint.edu}
+    brevo-api-key: ${CAMPUSPRINT_BREVO_API_KEY:}
   payment:
     upi-id: ${CAMPUSPRINT_UPI_ID:suhanigouda33@oksbi}
     merchant-name: ${CAMPUSPRINT_MERCHANT_NAME:suhani Gouda}
