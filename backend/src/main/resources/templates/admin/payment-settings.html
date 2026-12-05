@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('UPI & QR Settings')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('payment-settings')}"></nav>
+
+<main class="main-content">
+    <div class="container" style="max-width:860px;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="card-title" style="font-size:1.3rem;">UPI &amp; Custom QR Settings</h1>
+                </div>
+
+                <form th:action="@{/admin/payment-settings}" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label">Merchant / Shop Display Name</label>
+                        <input name="merchantName" class="form-control" th:value="${resolvedMerchantName}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Your UPI ID (VPA)</label>
+                        <input name="upiId" class="form-control" th:value="${resolvedUpiId}" placeholder="e.g. yourname@okicici or 9876543210@ybl" required>
+                        <small style="color:var(--text-muted);">Used for dynamic exact-amount UPI QR &amp; UPI app deep links.</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Upload Your Own UPI QR Image (PNG / JPG)</label>
+                        <input name="qrFile" type="file" accept=".png,.jpg,.jpeg" class="form-control">
+                        <small style="color:var(--text-muted);">Upload your GPay / PhonePe / Paytm / Bank QR screenshot if you want students to scan your exact QR image.</small>
+                    </div>
+                    <div class="form-group">
+                        <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                            <input type="checkbox" name="useCustomQr" value="true" th:checked="${shop.useCustomQr}">
+                            <span>Show raw uploaded static QR image (uncheck to auto-fill exact order amount in GPay/PhonePe)</span>
+                        </label>
+                        <small style="color:var(--text-muted);">Recommended: keep unchecked so your UPI ID &amp; GPay AID generate an exact-amount QR per order.</small>
+                    </div>
+                    <div class="form-group">
+                        <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                            <input type="checkbox" name="sandboxMode" value="true" th:checked="${shop.sandboxMode}">
+                            <span>Sandbox Test Mode (allows 1-click test confirmation without mandatory UTR)</span>
+                        </label>
+                        <small style="color:var(--text-muted);">Uncheck for Live UPI Mode so students must enter their UPI UTR / Transaction ID after paying.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Save Payment &amp; QR Settings</button>
+                </form>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <div class="card-header">
+                    <h2 class="card-title">Active Checkout Preview</h2>
+                    <span class="badge" th:classappend="${shop.useCustomQr and customQrBase64 != null} ? 'badge-success' : 'badge-primary'"
+                          th:text="${shop.useCustomQr and customQrBase64 != null} ? 'Custom QR Active' : 'Dynamic UPI QR Active'"></span>
+                </div>
+
+                <div th:if="${customQrBase64 != null}">
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;">Uploaded Custom Merchant QR:</p>
+                    <img th:src="'data:image/png;base64,' + ${customQrBase64}" alt="Custom Merchant QR"
+                         style="max-width:240px; max-height:240px; border:1px solid var(--border); border-radius:10px; padding:0.4rem; background:#fff;">
+                    <form th:action="@{/admin/payment-settings/remove-qr}" method="post" style="margin-top:0.9rem;">
+                        <button type="submit" class="btn btn-outline btn-sm">Remove Custom QR</button>
+                    </form>
+                </div>
+
+                <div th:if="${customQrBase64 == null}" class="alert alert-info">
+                    No custom QR image uploaded yet. Checkout currently generates a scannable UPI QR using UPI ID <strong th:text="${resolvedUpiId}"></strong>.
+                </div>
+
+                <div style="margin-top:1rem; padding-top:0.9rem; border-top:1px solid var(--border); text-align:left; font-size:0.9rem;">
+                    <div><strong>Mode:</strong> <span th:text="${shop.sandboxMode} ? 'Sandbox Test Mode' : 'Live UPI UTR Verification'"></span></div>
+                    <div><strong>UPI ID:</strong> <span th:text="${resolvedUpiId}"></span></div>
+                    <div><strong>Merchant:</strong> <span th:text="${resolvedMerchantName}"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

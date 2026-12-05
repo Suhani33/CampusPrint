@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | CampusPrint'">CampusPrint</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="publicNav" class="navbar no-print">
+    <div class="container navbar-inner">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-badge">CP</span>
+            <span>CampusPrint</span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a th:href="@{/login}" class="nav-link">Student Login</a>
+            <a th:href="@{/register}" class="btn btn-primary btn-sm">Student Register</a>
+            <a th:href="@{/admin/login}" class="btn btn-outline btn-sm">Shop Admin Portal</a>
+        </div>
+    </div>
+</nav>
+
+<nav th:fragment="studentNav(activePage)" class="navbar no-print">
+    <div class="container navbar-inner">
+        <a th:href="@{/student/dashboard}" class="brand">
+            <span class="brand-badge">CP</span>
+            <span>CampusPrint</span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/student/dashboard}" class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'">Dashboard</a>
+            <a th:href="@{/student/orders/new}" class="nav-link" th:classappend="${activePage == 'new-order'} ? 'active'">New Print Order</a>
+            <a th:href="@{/student/orders}" class="nav-link" th:classappend="${activePage == 'orders'} ? 'active'">My Orders</a>
+            <a th:href="@{/student/payments}" class="nav-link" th:classappend="${activePage == 'payments'} ? 'active'">Payments</a>
+            <a th:href="@{/student/notifications}" class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'">Notifications</a>
+            <a th:href="@{/student/profile}" class="nav-link" th:classappend="${activePage == 'profile'} ? 'active'">Profile</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<nav th:fragment="adminNav(activePage)" class="navbar navbar-admin no-print">
+    <div class="container navbar-inner">
+        <a th:href="@{/admin/dashboard}" class="brand">
+            <span class="brand-badge">CP</span>
+            <span>CampusPrint Admin</span>
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}" class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active'">Dashboard</a>
+            <a th:href="@{/admin/queue}" class="nav-link" th:classappend="${activePage == 'queue'} ? 'active'">FIFO Queue</a>
+            <a th:href="@{/admin/orders}" class="nav-link" th:classappend="${activePage == 'orders'} ? 'active'">All Orders</a>
+            <a th:href="@{/admin/payments}" class="nav-link" th:classappend="${activePage == 'payments'} ? 'active'">Payments</a>
+            <a th:href="@{/admin/pricing}" class="nav-link" th:classappend="${activePage == 'pricing'} ? 'active'">Pricing</a>
+            <a th:href="@{/admin/payment-settings}" class="nav-link" th:classappend="${activePage == 'payment-settings'} ? 'active'">UPI &amp; QR</a>
+            <a th:href="@{/admin/notifications}" class="nav-link" th:classappend="${activePage == 'notifications'} ? 'active'">Alerts</a>
+            <form th:action="@{/admin/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer no-print">
+    <div class="container">
+        CampusPrint &mdash; Smart Campus Printing &amp; Document Management System
+    </div>
+</footer>
+
+</body>
+</html>

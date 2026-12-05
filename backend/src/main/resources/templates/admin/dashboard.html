@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('dashboard')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <h1 style="margin:0; font-size:1.5rem;">Print Shop Admin Dashboard</h1>
+                <p style="margin:0.25rem 0 0; color:var(--text-muted); font-size:0.9rem;">Central Campus Print Shop Operations &amp; FIFO Queue Control</p>
+            </div>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <a th:href="@{/admin/queue}" class="btn btn-primary">Open FIFO Queue</a>
+                <a th:href="@{/admin/pricing}" class="btn btn-outline">Configure Prices</a>
+                <a th:href="@{/admin/notifications}" class="btn btn-outline">Alerts <span class="badge badge-primary" th:text="${unreadCount}">0</span></a>
+            </div>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom:1.25rem;">
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" th:text="${stats.totalOrders}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">New / In Queue</div>
+                <div class="stat-value" style="color:var(--warning);" th:text="${stats.pendingQueue}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Printing In Progress</div>
+                <div class="stat-value" style="color:var(--primary);" th:text="${stats.inProgress}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Completed / Ready</div>
+                <div class="stat-value" style="color:var(--accent);" th:text="${stats.completedPrinting}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Collected Orders</div>
+                <div class="stat-value" style="color:var(--success);" th:text="${stats.collected}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Cancelled / Rejected</div>
+                <div class="stat-value" style="color:var(--danger);" th:text="${stats.cancelled}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value" style="color:var(--success);">Rs. <span th:text="${stats.totalRevenue}">0.00</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending Payments</div>
+                <div class="stat-value" th:text="${stats.pendingPayments}">0</div>
+            </div>
+        </div>
+
+        <!-- Next Up in FIFO Queue -->
+        <div class="card" style="border-left:4px solid var(--primary);">
+            <div class="card-header">
+                <h2 class="card-title">Next Order to Process (FIFO #1)</h2>
+                <a th:href="@{/admin/queue}" class="btn btn-outline btn-sm">Full Queue &rarr;</a>
+            </div>
+            <div th:if="${nextOrder == null}" class="alert alert-info" style="margin-bottom:0;">
+                No orders currently waiting in the FIFO print queue.
+            </div>
+            <div th:if="${nextOrder != null}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <div>
+                    <div style="font-size:1.15rem; font-weight:800;" th:text="${nextOrder.orderCode}"></div>
+                    <div style="color:var(--text-muted); font-size:0.9rem;">
+                        Student: <strong th:text="${nextOrder.studentName}"></strong> (<span th:text="${nextOrder.usn}"></span>, <span th:text="${nextOrder.department}"></span>) &nbsp;|&nbsp;
+                        Submitted: <span th:text="${#temporals.format(nextOrder.submittedAt, 'dd MMM HH:mm:ss')}"></span> &nbsp;|&nbsp;
+                        Pages: <strong th:text="${nextOrder.totalPages}"></strong>
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <a th:href="@{/admin/orders/{id}(id=${nextOrder.orderId})}" class="btn btn-outline btn-sm">Open Details</a>
+                    <form th:action="@{/admin/orders/{id}/start-printing(id=${nextOrder.orderId})}" method="post">
+                        <input type="hidden" name="returnTo" value="queue">
+                        <button type="submit" class="btn btn-primary btn-sm">Start Printing Next Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Orders</h2>
+                <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm">Search &amp; Filter All</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Student</th>
+                            <th>Dept</th>
+                            <th>Pages</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="o : ${recentOrders}">
+                            <td><strong th:text="${o.orderCode}"></strong></td>
+                            <td><span th:text="${o.student.fullName}"></span><br><small style="color:var(--text-muted);" th:text="${o.student.usn}"></small></td>
+                            <td th:text="${o.student.department}"></td>
+                            <td th:text="${o.totalPages}"></td>
+                            <td>Rs. <span th:text="${o.totalAmount}"></span></td>
+                            <td><span class="badge badge-info" th:text="${o.paymentStatus.displayName}"></span></td>
+                            <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.status.displayName}"></span></td>
+                            <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-outline btn-sm">Manage</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

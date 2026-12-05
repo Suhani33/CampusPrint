@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card auth-box" style="max-width:560px;">
+            <h2 style="margin-top:0;">Create Student Account</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">
+                Only official college emails (<strong th:text="${allowedDomains}">campus.edu</strong>) are accepted.
+                Account is activated only after email OTP verification.
+            </p>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form th:action="@{/register}" th:object="${registrationDto}" method="post">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input th:field="*{fullName}" class="form-control" placeholder="e.g. Aarav Sharma" required>
+                    <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">College Email ID</label>
+                        <input th:field="*{email}" type="email" class="form-control" placeholder="2025cs_suhaninagappagouda_g@nie.ac.in" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">USN / Student ID</label>
+                        <input th:field="*{usn}" class="form-control" placeholder="1CP24CS001" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('usn')}" th:errors="*{usn}"></div>
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select th:field="*{department}" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="CSE">Computer Science (CSE)</option>
+                            <option value="ISE">Information Science (ISE)</option>
+                            <option value="ECE">Electronics &amp; Comm (ECE)</option>
+                            <option value="EEE">Electrical (EEE)</option>
+                            <option value="MECH">Mechanical (MECH)</option>
+                            <option value="CIVIL">Civil (CIVIL)</option>
+                            <option value="MBA">MBA</option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Semester</label>
+                        <select th:field="*{semester}" class="form-control" required>
+                            <option th:each="s : ${#numbers.sequence(1,8)}" th:value="${s}" th:text="'Semester ' + ${s}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Password (min 8 chars)</label>
+                        <input th:field="*{password}" type="password" class="form-control" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <input th:field="*{confirmPassword}" type="password" class="form-control" required>
+                        <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Send Verification OTP</button>
+            </form>
+            <p style="text-align:center; margin-bottom:0; font-size:0.9rem;">
+                Already verified? <a th:href="@{/login}">Sign in here</a>
+            </p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

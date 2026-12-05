@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Order')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('orders')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h1 class="card-title" style="font-size:1.3rem;">Order <span th:text="${order.orderCode}"></span></h1>
+                        <small style="color:var(--text-muted);" th:text="${#temporals.format(order.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}"></small>
+                    </div>
+                    <span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}"></span>
+                </div>
+
+                <p><strong>Student:</strong> <span th:text="${order.student.fullName}"></span> (<span th:text="${order.student.usn}"></span>)</p>
+                <p><strong>Department &amp; Semester:</strong> <span th:text="${order.student.department}"></span> &mdash; Sem <span th:text="${order.student.semester}"></span></p>
+                <p><strong>Email:</strong> <span th:text="${order.student.email}"></span></p>
+                <p><strong>Total Pages:</strong> <span th:text="${order.totalPages}"></span> &nbsp;|&nbsp; <strong>Total Amount:</strong> Rs. <span th:text="${order.totalAmount}"></span></p>
+                <p><strong>Payment Status:</strong> <span class="badge badge-info" th:text="${order.paymentStatus.displayName}"></span></p>
+                <p th:if="${queuePosition > 0}" style="font-weight:700; color:var(--primary);">FIFO Queue Position: #<span th:text="${queuePosition}"></span></p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="margin-bottom:1rem;">Workflow Actions</h2>
+
+                <div th:if="${order.paymentStatus.name() == 'VERIFICATION_PENDING'}"
+                     style="padding:1rem; border:1px solid #fde68a; background:#fffbeb; border-radius:10px; margin-bottom:1rem;">
+                    <h3 style="margin:0 0 0.45rem; font-size:1rem; color:var(--warning);">Verify Student UPI Payment</h3>
+                    <p style="margin:0 0 0.75rem; font-size:0.9rem;">
+                        Submitted UTR / Ref: <strong th:text="${latestPayment != null ? latestPayment.gatewayReference : '-'}"></strong>
+                        &nbsp;|&nbsp; Amount: <strong>Rs. <span th:text="${order.totalAmount}"></span></strong>
+                    </p>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                        <form th:action="@{/admin/orders/{id}/payment/approve(id=${order.id})}" method="post">
+                            <button type="submit" class="btn btn-success btn-sm">Approve Payment (Mark Paid &amp; Enqueue)</button>
+                        </form>
+                        <form th:action="@{/admin/orders/{id}/payment/reject(id=${order.id})}" method="post" style="display:flex; gap:0.4rem;">
+                            <input name="reason" class="form-control" style="max-width:210px; padding:0.35rem 0.6rem; font-size:0.84rem;" placeholder="Optional reason">
+                            <button type="submit" class="btn btn-danger btn-sm">Reject (Not Received)</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1rem;">
+                    <form th:if="${order.status.name() == 'PAYMENT_CONFIRMED' or order.status.name() == 'WAITING_IN_QUEUE'}"
+                          th:action="@{/admin/orders/{id}/accept(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-outline btn-sm">Confirm / Accept Order</button>
+                    </form>
+
+                    <form th:if="${order.status.name() == 'PAYMENT_CONFIRMED' or order.status.name() == 'ORDER_ACCEPTED' or order.status.name() == 'WAITING_IN_QUEUE'}"
+                          th:action="@{/admin/orders/{id}/start-printing(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-primary btn-sm">Start Printing</button>
+                    </form>
+
+                    <form th:if="${order.status.name() == 'PRINTING_IN_PROGRESS'}"
+                          th:action="@{/admin/orders/{id}/complete-printing(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-accent btn-sm">Mark Printing Completed</button>
+                    </form>
+
+                    <form th:if="${order.status.name() == 'PRINTING_IN_PROGRESS' or order.status.name() == 'PRINTING_COMPLETED'}"
+                          th:action="@{/admin/orders/{id}/mark-ready(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-success btn-sm">Mark Ready for Collection</button>
+                    </form>
+                </div>
+
+                <div th:if="${order.status.terminal}" class="alert alert-info" style="margin-bottom:0;">
+                    This order is in terminal state (<strong th:text="${order.status.displayName}"></strong>). No further workflow actions are required.
+                </div>
+
+                <!-- Pickup Verification -->
+                <div th:if="${order.status.name() == 'READY_FOR_COLLECTION'}"
+                     style="padding:1rem; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:10px; margin-bottom:1rem;">
+                    <h3 style="margin:0 0 0.5rem; font-size:1rem; color:var(--success);">Verify Student Pickup Code</h3>
+                    <form th:action="@{/admin/orders/{id}/collect(id=${order.id})}" method="post" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <input name="pickupCode" class="form-control" style="max-width:210px; text-transform:uppercase;" placeholder="Enter 6-char code" required>
+                        <button type="submit" class="btn btn-success">Verify &amp; Mark Collected</button>
+                    </form>
+                </div>
+
+                <!-- Rejection Form -->
+                <div th:if="${order.status.queueEligible or order.status.name() == 'ORDER_PLACED'}"
+                     style="padding:1rem; border:1px solid #fecaca; background:#fef2f2; border-radius:10px;">
+                    <form th:action="@{/admin/orders/{id}/reject(id=${order.id})}" method="post" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <input name="reason" class="form-control" style="flex:1; min-width:200px;" placeholder="Reason for rejection (triggers refund if paid)" required>
+                        <button type="submit" class="btn btn-danger btn-sm">Reject Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title" style="margin-bottom:1rem;">Uploaded Documents &amp; Printing Specifications</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Document Name</th>
+                            <th>Pages &amp; Range</th>
+                            <th>Copies</th>
+                            <th>Specs</th>
+                            <th>Binding</th>
+                            <th>Instructions</th>
+                            <th>Line Total</th>
+                            <th>File Access</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="doc : ${order.documents}">
+                            <td><strong th:text="${doc.requirement.documentTitle}"></strong><br><small style="color:var(--text-muted);" th:text="${doc.originalFilename}"></small></td>
+                            <td><span th:text="${doc.requirement.billablePages}"></span> pgs (<span th:text="${doc.requirement.pageRange}"></span>)</td>
+                            <td th:text="${doc.requirement.copies}"></td>
+                            <td>
+                                <span th:text="${doc.requirement.printType.displayName}"></span>,
+                                <span th:text="${doc.requirement.paperSize.displayName}"></span>,
+                                <span th:text="${doc.requirement.printSide.displayName}"></span>,
+                                <span th:text="${doc.requirement.orientation.displayName}"></span>
+                            </td>
+                            <td th:text="${doc.requirement.bindingType.displayName}"></td>
+                            <td th:text="${doc.requirement.additionalInstructions ?: '-'}"></td>
+                            <td>Rs. <span th:text="${doc.requirement.lineTotal}"></span></td>
+                            <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                                <a th:href="@{/admin/documents/{id}/download(id=${doc.id}, inline=true)}" target="_blank" class="btn btn-outline btn-sm">Preview</a>
+                                <a th:href="@{/admin/documents/{id}/download(id=${doc.id})}" class="btn btn-primary btn-sm">Download</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title" style="margin-bottom:1rem;">Order Status History</h2>
+            <ul class="timeline">
+                <li class="timeline-item" th:each="h : ${order.statusHistory}">
+                    <strong th:text="${h.status.displayName}"></strong> &mdash;
+                    <small style="color:var(--text-muted);" th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, hh:mm:ss a')}"></small>
+                    <div style="color:var(--text-muted); font-size:0.9rem;" th:text="${h.remarks}"></div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

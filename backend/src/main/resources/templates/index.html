@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Smart Campus Printing')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+
+<section class="hero">
+    <div class="container">
+        <h1>Skip the Print Shop Queue.<br>Upload, Customize, Pay &amp; Pick Up.</h1>
+        <p>CampusPrint connects students directly with the Central Campus Print Shop. Upload PDFs, slides, documents, or images from anywhere on campus, track real-time FIFO printing progress, and collect with a secure pickup code.</p>
+        <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+            <a th:href="@{/register}" class="btn btn-accent btn-lg">Register with College Email</a>
+            <a th:href="@{/login}" class="btn btn-outline btn-lg" style="color:#fff; border-color:rgba(255,255,255,0.45);">Student Sign In</a>
+            <a th:href="@{/admin/login}" class="btn btn-dark btn-lg">Shop Admin Portal</a>
+        </div>
+    </div>
+</section>
+
+<main class="main-content">
+    <div class="container">
+        <div class="grid grid-4" style="margin-bottom:2rem;">
+            <div class="stat-card">
+                <div class="stat-label">Step 1</div>
+                <h3 style="margin:0.4rem 0 0.25rem;">Verify College Email</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Sign up with your official college email and instant 6-digit OTP.</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Step 2</div>
+                <h3 style="margin:0.4rem 0 0.25rem;">Upload &amp; Customize</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Upload multiple PDF, DOCX, PPTX, or image files with per-file print specs.</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Step 3</div>
+                <h3 style="margin:0.4rem 0 0.25rem;">Pay via UPI / QR</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Transparent automatic cost calculation and instant confirmation.</p>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Step 4</div>
+                <h3 style="margin:0.4rem 0 0.25rem;">FIFO Queue &amp; Pickup</h3>
+                <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">Fair First-In, First-Out printing with a private 6-char pickup code.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Current Campus Printing Rates (Live Shop Config)</h2>
+                <span class="badge badge-primary">A4 Standard (A3 = <span th:text="${pricing.a3Multiplier}">2.00</span>x)</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Single Side</th>
+                            <th>Double Side (per sheet)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Black &amp; White Printing</strong></td>
+                            <td>Rs. <span th:text="${pricing.bwSingleSideRate}">1.50</span> / page</td>
+                            <td>Rs. <span th:text="${pricing.bwDoubleSideRate}">2.50</span> / sheet</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Colour Printing</strong></td>
+                            <td>Rs. <span th:text="${pricing.colorSingleSideRate}">5.00</span> / page</td>
+                            <td>Rs. <span th:text="${pricing.colorDoubleSideRate}">9.00</span> / sheet</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Finishing &amp; Binding</strong></td>
+                            <td colspan="2">
+                                Stapling: Rs. <span th:text="${pricing.staplingFee}">5.00</span> / copy &nbsp;|&nbsp;
+                                Spiral Binding: Rs. <span th:text="${pricing.spiralBindingFee}">25.00</span> / copy
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

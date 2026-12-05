@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Print Order')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: studentNav('new-order')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h1 class="card-title" style="font-size:1.35rem;">New Print Order</h1>
+                    <p style="margin:0.2rem 0 0; color:var(--text-muted); font-size:0.88rem;">
+                        Upload one or more documents (PDF, DOC/DOCX, PPT/PPTX, JPG/PNG &mdash; max 25 MB each) and customize printing options per file.
+                    </p>
+                </div>
+                <span class="badge badge-primary">
+                    B&amp;W: Rs. <span th:text="${pricing.bwSingleSideRate}"></span> | Color: Rs. <span th:text="${pricing.colorSingleSideRate}"></span>
+                </span>
+            </div>
+
+            <div id="dropzone" class="dropzone">
+                <p style="font-size:1.05rem; font-weight:700; margin:0 0 0.35rem;">Drag &amp; Drop Documents Here or Click to Browse</p>
+                <p style="margin:0; color:var(--text-muted); font-size:0.86rem;">Supported formats: PDF, DOC, DOCX, PPT, PPTX, JPG, JPEG, PNG</p>
+                <input id="fileInput" name="files" form="newOrderForm" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" style="display:none;">
+            </div>
+        </div>
+
+        <div id="docsContainer"></div>
+
+        <form id="newOrderForm" th:action="@{/student/orders/create}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="specsJson" id="specsJsonInput">
+
+            <div id="summaryPanel" class="card" style="display:none;">
+                <div class="card-header">
+                    <h2 class="card-title">Complete Order Summary &amp; Price Breakdown</h2>
+                    <span class="badge badge-info">Total Billable Pages: <span id="grandPages">0</span></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Pages &times; Copies</th>
+                                <th>Specifications</th>
+                                <th>Binding</th>
+                                <th>Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryBody"></tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border);">
+                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:600; cursor:pointer;">
+                        <input type="checkbox" id="confirmOrderCheck">
+                        I have verified my uploaded documents, printing specs, and total cost.
+                    </label>
+                    <div style="display:flex; align-items:center; gap:1rem;">
+                        <div style="text-align:right;">
+                            <div style="font-size:0.82rem; color:var(--text-muted);">Estimated Total</div>
+                            <div id="grandTotal" style="font-size:1.6rem; font-weight:800; color:var(--primary-dark);">Rs. 0.00</div>
+                        </div>
+                        <button id="submitOrderBtn" type="submit" class="btn btn-primary btn-lg" disabled>Confirm &amp; Proceed to Payment</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<!-- Preview Modal -->
+<div id="previewModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:100; align-items:center; justify-content:center; padding:1rem;">
+    <div class="card" style="max-width:820px; width:100%; max-height:90vh; overflow:auto; margin:0;">
+        <div class="card-header">
+            <h3 id="previewTitle" class="card-title">Document Preview</h3>
+            <button id="closePreviewBtn" type="button" class="btn btn-outline btn-sm">Close</button>
+        </div>
+        <div id="previewBody"></div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    window.CAMPUSPRINT_PRICING = {
+        bwSingle: /*[[${pricing.bwSingleSideRate}]]*/ 1.50,
+        bwDouble: /*[[${pricing.bwDoubleSideRate}]]*/ 2.50,
+        colorSingle: /*[[${pricing.colorSingleSideRate}]]*/ 5.00,
+        colorDouble: /*[[${pricing.colorDoubleSideRate}]]*/ 9.00,
+        a3Multiplier: /*[[${pricing.a3Multiplier}]]*/ 2.00,
+        spiralFee: /*[[${pricing.spiralBindingFee}]]*/ 25.00,
+        staplingFee: /*[[${pricing.staplingFee}]]*/ 5.00
+    };
+</script>
+<script th:src="@{/js/new-order.js}"></script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: studentNav('notifications')}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title" style="font-size:1.3rem;">Notifications</h1>
+                <form th:action="@{/student/notifications/read-all}" method="post">
+                    <button type="submit" class="btn btn-outline btn-sm">Mark All Read</button>
+                </form>
+            </div>
+            <div th:if="${#lists.isEmpty(notifications)}" class="alert alert-info" style="margin-bottom:0;">No notifications yet.</div>
+            <div th:each="n : ${notifications}" class="doc-spec-card" th:style="${!n.read} ? 'border-left:4px solid var(--primary);' : ''">
+                <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+                    <strong th:text="${n.title}"></strong>
+                    <small style="color:var(--text-muted);" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+                </div>
+                <p style="margin:0.35rem 0 0; color:var(--text-muted); white-space:pre-line;" th:text="${n.message}"></p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

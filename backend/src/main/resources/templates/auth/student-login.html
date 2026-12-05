@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Login')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card auth-box">
+            <h2 style="margin-top:0;">Student Portal Sign In</h2>
+            <p style="color:var(--text-muted); font-size:0.92rem;">Sign in using your verified college email address.</p>
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <div th:if="${param.error}" class="alert alert-danger">Invalid college email, password, or unverified account.</div>
+            <div th:if="${param.logout}" class="alert alert-info">You have been signed out securely.</div>
+            <div th:if="${param.verified != null and successMessage == null}" class="alert alert-success">Email verified successfully! You can sign in now.</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="email">College Email ID</label>
+                    <input id="email" name="email" type="email" class="form-control" placeholder="2025cs_suhaninagappagouda_g@nie.ac.in" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input id="password" name="password" type="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+            </form>
+
+            <div style="margin-top:1rem; display:flex; justify-content:space-between; font-size:0.9rem;">
+                <a th:href="@{/forgot-password}">Forgot password?</a>
+                <a th:href="@{/register}">Create student account</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

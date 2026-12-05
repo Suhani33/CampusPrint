@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shop Admin Login')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card auth-box" style="border-top:4px solid #0f172a;">
+            <span class="badge badge-dark" style="margin-bottom:0.6rem;">Authorized Staff Only</span>
+            <h2 style="margin-top:0;">Print Shop Admin Portal</h2>
+            <p style="color:var(--text-muted); font-size:0.92rem;">Sign in to manage incoming orders, FIFO print queue, and shop pricing.</p>
+            <div th:if="${param.error}" class="alert alert-danger">Invalid administrator credentials.</div>
+            <div th:if="${param.logout}" class="alert alert-info">Administrator signed out.</div>
+
+            <form th:action="@{/admin/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="admin-email">Admin Email</label>
+                    <input id="admin-email" name="email" type="email" class="form-control" placeholder="admin@campus.edu" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="admin-password">Password</label>
+                    <input id="admin-password" name="password" type="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-dark" style="width:100%;">Sign In to Admin Dashboard</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

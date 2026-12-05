@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('FIFO Print Queue')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('queue')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h1 class="card-title" style="font-size:1.35rem;">FIFO Order Print Queue (First-In, First-Out)</h1>
+                    <p style="margin:0.2rem 0 0; color:var(--text-muted); font-size:0.88rem;">
+                        Orders are strictly ordered by submission timestamp using Java <code>Queue</code>. Positions update automatically when an order starts printing or is cancelled.
+                    </p>
+                </div>
+                <span class="badge badge-primary">Pending Queue Size: <span th:text="${#lists.size(queue)}">0</span></span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(queue)}" class="alert alert-info" style="margin-bottom:0;">
+                The pending print queue is currently empty.
+            </div>
+
+            <div th:if="${!#lists.isEmpty(queue)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Queue Position</th>
+                            <th>Order ID</th>
+                            <th>Student</th>
+                            <th>Department</th>
+                            <th>Submission Timestamp</th>
+                            <th>Pages</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${queue}" th:style="${item.queuePosition == 1} ? 'background:#eff6ff;' : ''">
+                            <td>
+                                <span class="badge" th:classappend="${item.queuePosition == 1} ? 'badge-primary' : 'badge-secondary'"
+                                      th:text="'#' + ${item.queuePosition} + (${item.queuePosition == 1} ? ' (NEXT)' : '')"></span>
+                            </td>
+                            <td><strong th:text="${item.orderCode}"></strong></td>
+                            <td><span th:text="${item.studentName}"></span><br><small style="color:var(--text-muted);" th:text="${item.usn}"></small></td>
+                            <td th:text="${item.department}"></td>
+                            <td th:text="${#temporals.format(item.submittedAt, 'dd MMM yyyy, hh:mm:ss a')}"></td>
+                            <td th:text="${item.totalPages}"></td>
+                            <td>Rs. <span th:text="${item.totalAmount}"></span></td>
+                            <td><span class="badge" th:classappend="${item.status.badgeClass}" th:text="${item.status.displayName}"></span></td>
+                            <td style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                <a th:href="@{/admin/orders/{id}(id=${item.orderId})}" class="btn btn-outline btn-sm">Inspect</a>
+                                <form th:action="@{/admin/orders/{id}/start-printing(id=${item.orderId})}" method="post">
+                                    <input type="hidden" name="returnTo" value="queue">
+                                    <button type="submit" class="btn btn-primary btn-sm">Start Printing</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

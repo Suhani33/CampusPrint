@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dev Outbox')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Local Dev Mailbox (SMTP Preview)</h2>
+                <span class="badge badge-info">Development Profile Only</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Shows recent OTPs and order emails generated while running with <code>campusprint.mail.enabled=false</code>.</p>
+            <div th:if="${#lists.isEmpty(emails)}" class="alert alert-info">No emails sent yet in this session.</div>
+            <div th:each="mail : ${emails}" class="doc-spec-card">
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                    <strong>To: <span th:text="${mail.to}"></span></strong>
+                    <span style="color:var(--text-muted); font-size:0.84rem;" th:text="${#temporals.format(mail.sentAt, 'dd MMM yyyy HH:mm:ss')}"></span>
+                </div>
+                <div style="font-weight:600; margin:0.25rem 0;" th:text="${mail.subject}"></div>
+                <pre style="margin:0.5rem 0 0; white-space:pre-wrap; font-family:inherit; background:#f8fafc; padding:0.75rem; border-radius:8px;" th:text="${mail.body}"></pre>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

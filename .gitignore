@@ -1,0 +1,11 @@
+target/
+backend/target/
+backend/data/
+backend/uploads/
+.idea/
+*.iml
+.env
+**/application-local.yml
+*.log
+.DS_Store
+Thumbs.db

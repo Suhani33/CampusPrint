@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment Monitoring')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('payments')}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title" style="font-size:1.3rem;">All Order Payments</h1>
+            </div>
+            <div th:if="${#lists.isEmpty(payments)}" class="alert alert-info" style="margin-bottom:0;">No payment transactions yet.</div>
+            <div th:if="${!#lists.isEmpty(payments)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction Ref</th>
+                            <th>Order</th>
+                            <th>Student</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Gateway / UTR Ref</th>
+                            <th>Date</th>
+                            <th>Verify</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td><strong th:text="${p.transactionRef}"></strong></td>
+                            <td><a th:href="@{/admin/orders/{id}(id=${p.order.id})}" th:text="${p.order.orderCode}"></a></td>
+                            <td><span th:text="${p.student.fullName}"></span> (<span th:text="${p.student.usn}"></span>)</td>
+                            <td th:text="${p.paymentMethod.displayName}"></td>
+                            <td>Rs. <span th:text="${p.amount}"></span></td>
+                            <td><span class="badge badge-info" th:text="${p.status.displayName}"></span></td>
+                            <td th:text="${p.gatewayReference ?: '-'}"></td>
+                            <td th:text="${#temporals.format(p.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+                            <td>
+                                <div th:if="${p.status.name() == 'VERIFICATION_PENDING'}" style="display:flex; gap:0.35rem;">
+                                    <form th:action="@{/admin/orders/{id}/payment/approve(id=${p.order.id})}" method="post">
+                                        <input type="hidden" name="returnTo" value="payments">
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                    <form th:action="@{/admin/orders/{id}/payment/reject(id=${p.order.id})}" method="post">
+                                        <input type="hidden" name="returnTo" value="payments">
+                                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                                <span th:if="${p.status.name() != 'VERIFICATION_PENDING'}" style="color:var(--text-muted); font-size:0.84rem;">&mdash;</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

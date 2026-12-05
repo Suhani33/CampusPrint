@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payment Receipt')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: studentNav('payments')}"></nav>
+<main class="main-content">
+    <div class="container" style="max-width:680px;">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h1 class="card-title" style="font-size:1.35rem;">CampusPrint Payment Receipt</h1>
+                    <small style="color:var(--text-muted);">Official Campus Print Shop Transaction Record</small>
+                </div>
+                <button type="button" onclick="window.print()" class="btn btn-primary btn-sm no-print">Print Receipt</button>
+            </div>
+            <table>
+                <tbody>
+                    <tr><th>Transaction Ref</th><td th:text="${payment.transactionRef}"></td></tr>
+                    <tr><th>Gateway Reference</th><td th:text="${payment.gatewayReference ?: 'N/A'}"></td></tr>
+                    <tr><th>Order Code</th><td th:text="${payment.order.orderCode}"></td></tr>
+                    <tr><th>Student</th><td><span th:text="${payment.student.fullName}"></span> (<span th:text="${payment.student.usn}"></span>)</td></tr>
+                    <tr><th>Method</th><td th:text="${payment.paymentMethod.displayName}"></td></tr>
+                    <tr><th>Amount Paid</th><td><strong>Rs. <span th:text="${payment.amount}"></span></strong></td></tr>
+                    <tr><th>Status</th><td th:text="${payment.status.displayName}"></td></tr>
+                    <tr><th>Timestamp</th><td th:text="${payment.paidAt != null ? #temporals.format(payment.paidAt, 'dd MMM yyyy hh:mm:ss a') : #temporals.format(payment.createdAt, 'dd MMM yyyy hh:mm:ss a')}"></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

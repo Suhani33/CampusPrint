@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Tracking')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: studentNav('orders')}"></nav>
+
+<main class="main-content">
+    <div id="orderTrackerRoot" class="container" th:attr="data-order-id=${order.id}, data-history-count=${#lists.size(order.statusHistory)}">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h1 class="card-title" style="font-size:1.3rem;">Order <span th:text="${order.orderCode}"></span></h1>
+                        <small style="color:var(--text-muted);" th:text="${#temporals.format(order.submittedAt, 'dd MMM yyyy, hh:mm a')}"></small>
+                    </div>
+                    <span id="liveStatusLabel" class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}"></span>
+                </div>
+
+                <p><strong>Print Shop:</strong> <span th:text="${order.printShop.shopName}"></span> (<span th:text="${order.printShop.location}"></span>)</p>
+                <p><strong>Total Pages:</strong> <span th:text="${order.totalPages}"></span> &nbsp;|&nbsp; <strong>Total Amount:</strong> Rs. <span th:text="${order.totalAmount}"></span></p>
+                <p><strong>Payment Status:</strong> <span class="badge badge-info" th:text="${order.paymentStatus.displayName}"></span></p>
+                <p id="liveQueuePosition" style="font-weight:700; color:var(--primary);"
+                   th:text="${queuePosition > 0 ? 'FIFO Queue Position: #' + queuePosition : 'Queue Status: ' + order.status.displayName}"></p>
+                <p th:if="${order.estimatedReadyAt != null and !order.status.terminal}">
+                    <strong>Estimated Ready:</strong> <span th:text="${#temporals.format(order.estimatedReadyAt, 'dd MMM, hh:mm a')}"></span>
+                </p>
+                <div th:if="${order.rejectionReason}" class="alert alert-danger">
+                    <strong>Rejection Reason:</strong> <span th:text="${order.rejectionReason}"></span>
+                </div>
+
+                <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1rem;">
+                    <a th:if="${order.paymentStatus.name() != 'PAID' and !order.status.terminal}"
+                       th:href="@{/student/orders/{id}/checkout(id=${order.id})}" class="btn btn-primary">Complete Payment</a>
+                    <form th:if="${order.status.name() == 'ORDER_PLACED' or order.status.name() == 'PAYMENT_FAILED' or order.status.name() == 'PAYMENT_CONFIRMED' or order.status.name() == 'WAITING_IN_QUEUE'}"
+                          th:action="@{/student/orders/{id}/cancel(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-danger">Cancel Order</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="margin-bottom:0.9rem;">Secure Collection Verification</h2>
+                <div th:if="${order.pickupCode != null}" class="pickup-card">
+                    <div style="font-size:0.86rem; opacity:0.85;">Show this private code at the print shop counter</div>
+                    <div class="pickup-code-value" th:text="${order.pickupCode}">A7K9P2</div>
+                    <div style="font-size:0.82rem; opacity:0.85;">Unique to order <span th:text="${order.orderCode}"></span>. Never shared publicly.</div>
+                </div>
+                <div th:if="${order.pickupCode == null}" class="alert alert-warning">
+                    Your secure pickup verification code will be generated immediately after payment confirmation.
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title" style="margin-bottom:1rem;">Uploaded Documents &amp; Printing Requirements</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Pages &amp; Range</th>
+                            <th>Copies</th>
+                            <th>Options</th>
+                            <th>Binding</th>
+                            <th>Line Total</th>
+                            <th>Preview</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="doc : ${order.documents}">
+                            <td>
+                                <strong th:text="${doc.requirement.documentTitle}"></strong><br>
+                                <small style="color:var(--text-muted);" th:text="${doc.originalFilename}"></small>
+                            </td>
+                            <td><span th:text="${doc.requirement.billablePages}"></span> pgs (<span th:text="${doc.requirement.pageRange}"></span>)</td>
+                            <td th:text="${doc.requirement.copies}"></td>
+                            <td>
+                                <span th:text="${doc.requirement.printType.displayName}"></span>,
+                                <span th:text="${doc.requirement.paperSize.displayName}"></span>,
+                                <span th:text="${doc.requirement.printSide.displayName}"></span>,
+                                <span th:text="${doc.requirement.orientation.displayName}"></span>
+                                <div th:if="${doc.requirement.additionalInstructions}" style="color:var(--text-muted); font-size:0.82rem;">
+                                    Note: <span th:text="${doc.requirement.additionalInstructions}"></span>
+                                </div>
+                            </td>
+                            <td th:text="${doc.requirement.bindingType.displayName}"></td>
+                            <td><strong>Rs. <span th:text="${doc.requirement.lineTotal}"></span></strong></td>
+                            <td><a th:href="@{/student/documents/{docId}/preview(docId=${doc.id})}" target="_blank" class="btn btn-outline btn-sm">Open</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Live Order Tracking Timeline</h2>
+                <span class="badge badge-info">Auto-refreshes every 10s</span>
+            </div>
+            <ul class="timeline">
+                <li class="timeline-item" th:each="h : ${order.statusHistory}">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                        <strong th:text="${h.status.displayName}"></strong>
+                        <small style="color:var(--text-muted);" th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, hh:mm:ss a')}"></small>
+                    </div>
+                    <div style="color:var(--text-muted); font-size:0.9rem;" th:text="${h.remarks}"></div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+<script th:src="@{/js/order-tracker.js}"></script>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

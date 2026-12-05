@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: studentNav('dashboard')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <h1 style="margin:0; font-size:1.55rem;">Welcome back, <span th:text="${student.fullName}">Student</span>!</h1>
+                <p style="margin:0.25rem 0 0; color:var(--text-muted); font-size:0.92rem;">
+                    USN: <strong th:text="${student.usn}"></strong> &nbsp;|&nbsp;
+                    Department: <strong th:text="${student.department}"></strong> &nbsp;|&nbsp;
+                    Semester <strong th:text="${student.semester}"></strong>
+                </p>
+            </div>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <a th:href="@{/student/orders/new}" class="btn btn-primary">+ New Print Order</a>
+                <a th:href="@{/student/notifications}" class="btn btn-outline">
+                    Notifications <span class="badge badge-primary" th:text="${unreadCount}">0</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:1.25rem;">
+            <div class="stat-card">
+                <div class="stat-label">Total Orders</div>
+                <div class="stat-value" th:text="${stats.totalOrders}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending / Active Orders</div>
+                <div class="stat-value" style="color:var(--primary);" th:text="${stats.pendingOrders}">0</div>
+                <a th:href="@{/student/orders(filter='pending')}" style="font-size:0.84rem;">View pending &rarr;</a>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Ready / Collected</div>
+                <div class="stat-value" style="color:var(--success);" th:text="${stats.completedOrders}">0</div>
+                <a th:href="@{/student/orders(filter='completed')}" style="font-size:0.84rem;">View completed &rarr;</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Print Orders</h2>
+                <a th:href="@{/student/orders}" class="btn btn-outline btn-sm">View All Orders</a>
+            </div>
+            <div th:if="${#lists.isEmpty(recentOrders)}" class="alert alert-info" style="margin-bottom:0;">
+                You haven't placed any print orders yet. Click <strong>+ New Print Order</strong> to upload your first document.
+            </div>
+            <div th:if="${!#lists.isEmpty(recentOrders)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Submitted</th>
+                            <th>Pages</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="o : ${recentOrders}">
+                            <td><strong th:text="${o.orderCode}"></strong></td>
+                            <td th:text="${#temporals.format(o.submittedAt, 'dd MMM, HH:mm')}"></td>
+                            <td th:text="${o.totalPages}"></td>
+                            <td>Rs. <span th:text="${o.totalAmount}"></span></td>
+                            <td><span class="badge badge-info" th:text="${o.paymentStatus.displayName}"></span></td>
+                            <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.status.displayName}"></span></td>
+                            <td><a th:href="@{/student/orders/{id}(id=${o.id})}" class="btn btn-outline btn-sm">Track / View</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

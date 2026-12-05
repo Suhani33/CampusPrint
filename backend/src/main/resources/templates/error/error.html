@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: publicNav}"></nav>
+<main class="main-content">
+    <div class="container">
+        <div class="card auth-box" style="text-align:center;">
+            <h2 style="margin-top:0; color:var(--danger);" th:text="${errorTitle ?: 'Something went wrong'}">Error</h2>
+            <p style="color:var(--text-muted);" th:text="${errorMessage ?: 'An unexpected error occurred.'}"></p>
+            <div style="margin-top:1.25rem; display:flex; gap:0.75rem; justify-content:center;">
+                <a th:href="${backUrl ?: '/'}" class="btn btn-outline">Go Back</a>
+                <a th:href="@{/}" class="btn btn-primary">Home</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

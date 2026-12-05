@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: campusprint-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: campusprint
+      MYSQL_USER: campusprint_user
+      MYSQL_PASSWORD: campusprint_strong_password
+      MYSQL_ROOT_PASSWORD: root_strong_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campusprint-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: campusprint
+      DB_USER: campusprint_user
+      DB_PASSWORD: campusprint_strong_password
+      CAMPUSPRINT_UPLOAD_DIR: /var/campusprint/uploads
+      CAMPUSPRINT_MAIL_ENABLED: "false"
+    volumes:
+      - campusprint_uploads:/var/campusprint/uploads
+
+volumes:
+  mysql_data:
+  campusprint_uploads:

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Management')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav('orders')}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title" style="font-size:1.3rem;">All Print Orders &amp; Reports</h1>
+                <a th:href="@{/admin/orders/export(keyword=${keyword}, department=${department}, status=${status}, paymentStatus=${paymentStatus}, fromDate=${fromDate}, toDate=${toDate})}"
+                   class="btn btn-accent btn-sm">Export CSV Report</a>
+            </div>
+
+            <form th:action="@{/admin/orders}" method="get" class="grid grid-4" style="margin-bottom:1.25rem; align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Search (Order ID / Name / USN)</label>
+                    <input name="keyword" class="form-control" th:value="${keyword}" placeholder="CP-... or 1CP24...">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Department</label>
+                    <input name="department" class="form-control" th:value="${department}" placeholder="e.g. CSE">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Order Status</label>
+                    <select name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${s == status}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Payment Status</label>
+                    <select name="paymentStatus" class="form-control">
+                        <option value="">All Payments</option>
+                        <option th:each="ps : ${paymentStatuses}" th:value="${ps}" th:text="${ps.displayName}" th:selected="${ps == paymentStatus}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" class="form-control" th:value="${fromDate}">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" class="form-control" th:value="${toDate}">
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline">Reset</a>
+                </div>
+            </form>
+
+            <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info" style="margin-bottom:0;">No orders found matching these filters.</div>
+            <div th:if="${!#lists.isEmpty(orders)}" class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Student &amp; USN</th>
+                            <th>Dept / Sem</th>
+                            <th>Submitted</th>
+                            <th>Docs</th>
+                            <th>Pages</th>
+                            <th>Amount</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="o : ${orders}">
+                            <td><strong th:text="${o.orderCode}"></strong></td>
+                            <td>
+                                <span th:text="${o.student.fullName}"></span><br>
+                                <small style="color:var(--text-muted);" th:text="${o.student.usn} + ' | ' + ${o.student.email}"></small>
+                            </td>
+                            <td><span th:text="${o.student.department}"></span> / S<span th:text="${o.student.semester}"></span></td>
+                            <td th:text="${#temporals.format(o.submittedAt, 'dd MMM, HH:mm')}"></td>
+                            <td th:text="${#lists.size(o.documents)}"></td>
+                            <td th:text="${o.totalPages}"></td>
+                            <td>Rs. <span th:text="${o.totalAmount}"></span></td>
+                            <td><span class="badge badge-info" th:text="${o.paymentStatus.displayName}"></span></td>
+                            <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.status.displayName}"></span></td>
+                            <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" class="btn btn-primary btn-sm">Open</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
